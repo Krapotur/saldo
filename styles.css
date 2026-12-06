@@ -246,7 +246,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 select { border: 1px solid var(--line); border-radius: 8px; outline: 0; background: #fafbfe; color: #526178; font-size: 10px; }
 #periodSelect { height: 31px; padding: 0 9px; }
 .bar-chart { display: grid; align-items: stretch; gap: 8px; height: 220px; margin-top: 24px; padding: 14px 8px 24px; overflow: hidden; border: 1px solid #e8edf5; border-radius: 15px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 45px, rgba(211, 220, 234, 0.72) 46px, transparent 47px), linear-gradient(to right, rgba(255, 255, 255, 0.7), rgba(246, 249, 255, 0.8)); box-shadow: inset 0 1px 2px rgba(24, 43, 73, 0.025); }
-.bar-day { display: flex; position: relative; align-items: flex-end; justify-content: center; gap: 4px; min-width: 0; border-radius: 8px 8px 0 0; transition: background-color 0.2s ease; }.bar-day:hover { background: rgba(227, 236, 251, 0.48); }
+.bar-day { display: flex; position: relative; align-items: flex-end; justify-content: center; gap: 4px; min-width: 0; padding: 0; border: 0; border-radius: 8px 8px 0 0; background: transparent; cursor: pointer; transition: background-color 0.2s ease; }.bar-day:hover, .bar-day:focus-visible { background: rgba(227, 236, 251, 0.48); }.bar-day:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .bar { display: block; width: min(20px, 48%); min-height: 5px; border-radius: 7px 7px 3px 3px; transition: filter 0.2s ease, transform 0.2s ease; }.bar-day:hover .bar, .bar-day:hover .expense-stack { filter: brightness(0.92); transform: translateY(-2px); }.bar.income { background: linear-gradient(180deg, #7be5c4, #31b58d); box-shadow: 0 3px 8px rgba(49, 181, 141, 0.18); }.expense-stack { display: flex; width: min(20px, 48%); min-height: 5px; flex-direction: column-reverse; overflow: hidden; border-radius: 7px 7px 3px 3px; box-shadow: 0 3px 8px rgba(70, 78, 103, 0.12); transition: filter 0.2s ease, transform 0.2s ease; }.expense-segment { display: block; min-height: 2px; }
 .day-label { position: absolute; bottom: -18px; color: #8d9bb0; font: 8px var(--mono); }
 .expense-scale { display: flex; flex-wrap: wrap; gap: 6px 12px; min-height: 18px; margin-top: 11px; color: #6c788a; font-size: 8px; }.expense-scale span { display: inline-flex; align-items: center; gap: 5px; }.expense-scale i { width: 7px; height: 7px; border-radius: 50%; }.expense-scale-empty { color: #9ba6b4; }.chart-note { display: flex; align-items: center; gap: 9px; margin-top: 8px; color: var(--muted); font-size: 9px; }.chart-note strong { color: #536176; font-weight: 600; }.chart-note-line { width: 1px; height: 11px; background: var(--line); }
@@ -261,6 +261,21 @@ select { border: 1px solid var(--line); border-radius: 8px; outline: 0; backgrou
 .donut[role="button"] { cursor: pointer; }
 .donut[role="button"]:focus-visible { outline: 3px solid rgba(47, 111, 237, 0.35); outline-offset: 4px; }
 .category-breakdown-modal { width: min(500px, 100%); }
+.chart-day-modal { width: min(500px, 100%); }
+.chart-day-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+.chart-day-totals span { display: flex; justify-content: space-between; gap: 8px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 10px; }
+.chart-day-totals strong { color: var(--ink); font: 500 11px var(--mono); white-space: nowrap; }
+.chart-day-entries { display: grid; max-height: min(45vh, 360px); gap: 14px; overflow-y: auto; }
+.chart-day-group h3 { margin: 0 0 5px; color: var(--muted); font-size: 10px; }
+.chart-day-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.chart-day-group li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.chart-day-group li span { display: grid; min-width: 0; gap: 3px; }
+.chart-day-group li strong { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.chart-day-group li small { color: var(--muted); font-size: 9px; }
+.chart-day-group li > b { color: var(--ink); font: 500 11px var(--mono); white-space: nowrap; }
+.chart-day-group.income li > b, .chart-day-totals span:first-child strong { color: #16815f; }
+.chart-day-group.expense li > b, .chart-day-totals span:last-child strong { color: #c85042; }
+.chart-day-empty { margin: 0; padding: 20px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 11px; text-align: center; }
 .category-breakdown-period { margin: -9px 0 17px; color: var(--muted); font-size: 11px; }
 .category-breakdown-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
 .category-breakdown-total strong { color: var(--ink); font: 500 14px var(--mono); white-space: nowrap; }

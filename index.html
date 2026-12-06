@@ -382,7 +382,7 @@
             <div
               class="bar-chart"
               id="barChart"
-              role="img"
+              role="group"
               aria-label="Столбчатая диаграмма доходов и расходов"
             ></div>
             <div
@@ -712,6 +712,24 @@
           ><strong id="categoryBreakdownTotal">0 ₽</strong>
         </div>
         <ul class="category-breakdown-list" id="categoryBreakdownList"></ul>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="chartDayModalBackdrop" aria-hidden="true">
+      <section
+        class="modal chart-day-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="chartDayModalTitle"
+      >
+        <button class="modal-close" id="closeChartDayModal" type="button" aria-label="Закрыть">×</button>
+        <p class="eyebrow">ДВИЖЕНИЕ СРЕДСТВ</p>
+        <h2 id="chartDayModalTitle">Операции за день</h2>
+        <p class="category-breakdown-period" id="chartDayModalDate"></p>
+        <div class="chart-day-totals">
+          <span>Доходы <strong id="chartDayIncomeTotal">0 ₽</strong></span>
+          <span>Расходы <strong id="chartDayExpenseTotal">0 ₽</strong></span>
+        </div>
+        <div class="chart-day-entries" id="chartDayEntries"></div>
       </section>
     </div>
     <div class="modal-backdrop" id="goalModalBackdrop" aria-hidden="true">

@@ -156,6 +156,11 @@ const elements = {
   categoryBreakdownList: document.querySelector("#categoryBreakdownList"),
   categoryBreakdownTotal: document.querySelector("#categoryBreakdownTotal"),
   categoryBreakdownPeriod: document.querySelector("#categoryBreakdownPeriod"),
+  chartDayBackdrop: document.querySelector("#chartDayModalBackdrop"),
+  chartDayDate: document.querySelector("#chartDayModalDate"),
+  chartDayIncomeTotal: document.querySelector("#chartDayIncomeTotal"),
+  chartDayExpenseTotal: document.querySelector("#chartDayExpenseTotal"),
+  chartDayEntries: document.querySelector("#chartDayEntries"),
   transactionList: document.querySelector("#transactionList"),
   categoryPanel: document.querySelector("#categoryPanel"),
   categoryIndex: document.querySelector("#categoryIndex"),
@@ -700,6 +705,7 @@ function renderBarChart() {
       }, {});
     return {
       label: String(date.getDate()),
+      key,
       income: entries.filter((item) => item.type === "income").reduce((sum, item) => sum + item.amount, 0),
       expense: Object.values(expensesByCategory).reduce((sum, amount) => sum + amount, 0),
       expensesByCategory
@@ -716,7 +722,7 @@ function renderBarChart() {
     }).join("");
     const incomeBar = incomeHeight ? `<i class="bar income" style="height:${incomeHeight}%"></i>` : "";
     const expenseBar = expenseHeight ? `<span class="expense-stack" style="height:${expenseHeight}%">${expenseSegments}</span>` : "";
-    return `<div class="bar-day" title="${item.label} число: доходы ${money(item.income)}, расходы ${money(item.expense)}">${incomeBar}${expenseBar}<span class="day-label">${item.label}</span></div>`;
+    return `<button class="bar-day" type="button" data-date="${item.key}" aria-label="${item.label} число: доходы ${money(item.income)}, расходы ${money(item.expense)}" title="${item.label} число: доходы ${money(item.income)}, расходы ${money(item.expense)}">${incomeBar}${expenseBar}<span class="day-label">${item.label}</span></button>`;
   }).join("");
 
   const expenseCategories = [...new Set(data.flatMap((item) => Object.keys(item.expensesByCategory)))];
@@ -726,6 +732,36 @@ function renderBarChart() {
 
   const peakDay = data.reduce((peak, item) => item.expense > peak.expense ? item : peak, { expense: 0 });
   elements.chartPeakDay.textContent = peakDay.expense ? `${peakDay.label} · ${money(peakDay.expense)}` : "нет расходов";
+}
+
+function closeChartDayModal() {
+  elements.chartDayBackdrop.classList.remove("visible");
+  elements.chartDayBackdrop.setAttribute("aria-hidden", "true");
+}
+
+function openChartDayModal(dateKey) {
+  const entries = state.transactions.filter((item) => item.date === dateKey);
+  const income = entries.filter((item) => item.type === "income");
+  const expenses = entries.filter((item) => item.type === "expense");
+  const date = new Date(`${dateKey}T12:00:00`);
+  elements.chartDayDate.textContent = new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric", month: "long", year: "numeric"
+  }).format(date);
+  elements.chartDayIncomeTotal.textContent = money(income.reduce((sum, item) => sum + item.amount, 0));
+  elements.chartDayExpenseTotal.textContent = money(expenses.reduce((sum, item) => sum + item.amount, 0));
+  const groups = [
+        ["Доходы", income],
+        ["Расходы", expenses]
+      ].filter(([, items]) => items.length);
+  elements.chartDayEntries.innerHTML = groups.length
+    ? groups.map(([group, items], index) => `
+        <section class="chart-day-group ${index === 0 && income.length ? "income" : "expense"}">
+          <h3>${group}</h3>
+          <ul>${items.map((item) => `<li><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.category)}</small></span><b>${money(item.amount)}</b></li>`).join("")}</ul>
+        </section>`).join("")
+    : '<p class="chart-day-empty">За этот день операций нет.</p>';
+  elements.chartDayBackdrop.classList.add("visible");
+  elements.chartDayBackdrop.setAttribute("aria-hidden", "false");
 }
 
 function renderExpensePlan() {
@@ -1643,10 +1679,17 @@ document.querySelector("#lockButton").addEventListener("click", () => {
 });
 document.querySelector("#closeModal").addEventListener("click", closeModal);
 elements.backdrop.addEventListener("click", (event) => { if (event.target === elements.backdrop) closeModal(); });
+document.querySelector("#closeChartDayModal").addEventListener("click", closeChartDayModal);
+elements.chartDayBackdrop.addEventListener("click", (event) => { if (event.target === elements.chartDayBackdrop) closeChartDayModal(); });
+elements.barChart.addEventListener("click", (event) => {
+  const day = event.target.closest(".bar-day");
+  if (day) openChartDayModal(day.dataset.date);
+});
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (!state.pinUnlocked) return;
   if (elements.settingsBackdrop.classList.contains("visible")) closeSettingsModal();
+  else if (elements.chartDayBackdrop.classList.contains("visible")) closeChartDayModal();
   else if (elements.categoryBreakdownBackdrop.classList.contains("visible")) closeCategoryBreakdown();
   else if (elements.debtsBackdrop.classList.contains("visible")) closeDebtsModal();
   else if (elements.savingsBackdrop.classList.contains("visible")) closeSavingsModal();
