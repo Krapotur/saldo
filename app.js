@@ -125,6 +125,7 @@ const elements = {
   dailyExpense: document.querySelector("#dailyExpenseValue"),
   dailyExpensePeriod: document.querySelector("#dailyExpensePeriod"),
   barChart: document.querySelector("#barChart"),
+  chartValueScale: document.querySelector("#chartValueScale"),
   expenseScale: document.querySelector("#expenseScale"),
   expensePlanPanel: document.querySelector("#expensePlanPanel"),
   expensePlanExpected: document.querySelector("#expensePlanExpected"),
@@ -134,6 +135,10 @@ const elements = {
   expensePlanActualBar: document.querySelector("#expensePlanActualBar"),
   expensePlanDifferenceBar: document.querySelector("#expensePlanDifferenceBar"),
   expensePlanRows: document.querySelector("#expensePlanRows"),
+  expensePlanModalBackdrop: document.querySelector("#expensePlanModalBackdrop"),
+  expensePlanModalTitle: document.querySelector("#expensePlanModalTitle"),
+  expensePlanModalPeriod: document.querySelector("#expensePlanModalPeriod"),
+  expensePlanModalList: document.querySelector("#expensePlanModalList"),
   expensePlanHint: document.querySelector("#expensePlanHint"),
   expensePlanNotice: document.querySelector("#expensePlanNotice"),
   incomeSplitTotal: document.querySelector("#incomeSplitTotal"),
@@ -681,13 +686,11 @@ function getPeriodDays() {
   const period = document.querySelector("#periodSelect").value;
   const [year, month] = state.month.split("-").map(Number);
   const lastDay = getSelectedMonthDayCount();
-  const points = period === "week" ? Math.min(7, lastDay) : Math.min(12, lastDay);
+  const points = period === "week" ? Math.min(7, lastDay) : lastDay;
   const firstDay = period === "week" ? Math.max(1, lastDay - points + 1) : 1;
 
   return Array.from({ length: points }, (_, index) => {
-    const day = period === "week"
-      ? firstDay + index
-      : Math.round(1 + ((lastDay - 1) * index) / Math.max(1, points - 1));
+    const day = period === "week" ? firstDay + index : index + 1;
     return new Date(year, month - 1, day, 12);
   });
 }
@@ -711,11 +714,26 @@ function renderBarChart() {
       expensesByCategory
     };
   });
-  const maxValue = Math.max(...data.flatMap((item) => [item.income, item.expense]), 10000);
+  const monthTransactions = getSelectedMonthTransactions();
+  const dailyTotals = Object.values(getPostedTransactions(monthTransactions).reduce((totals, item) => {
+    if (item.type !== "income" && item.type !== "expense") return totals;
+    totals[item.date] ||= { income: 0, expense: 0 };
+    totals[item.date][item.type] += item.amount;
+    return totals;
+  }, {}));
+  const maxValue = Math.max(500, ...dailyTotals.flatMap((item) => [item.income, item.expense]));
+  const rawStep = maxValue / 4;
+  const stepMagnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const normalizedStep = rawStep / stepMagnitude;
+  const scaleStep = (normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10) * stepMagnitude;
+  const scaleMax = maxValue;
+  const scaleValues = Array.from({ length: Math.floor(scaleMax / scaleStep) + 1 }, (_, index) => index * scaleStep);
+  if (scaleValues.at(-1) !== scaleMax) scaleValues.push(scaleMax);
+  elements.chartValueScale.innerHTML = scaleValues.map((value) => `<span>${money(value)}</span>`).join("");
   elements.barChart.style.gridTemplateColumns = `repeat(${days.length}, 1fr)`;
   elements.barChart.innerHTML = data.map((item) => {
-    const incomeHeight = item.income ? Math.max(5, Math.round((item.income / maxValue) * 100)) : 0;
-    const expenseHeight = item.expense ? Math.max(5, Math.round((item.expense / maxValue) * 100)) : 0;
+    const incomeHeight = item.income ? Math.max(5, Math.round((item.income / scaleMax) * 100)) : 0;
+    const expenseHeight = item.expense ? Math.max(5, Math.round((item.expense / scaleMax) * 100)) : 0;
     const expenseSegments = Object.entries(item.expensesByCategory).map(([category, amount]) => {
       const color = palette[category] || palette["Другое"];
       return `<i class="expense-segment" style="flex:${amount};background:${color}" title="${escapeHtml(category)}: ${money(amount)}"></i>`;
@@ -792,9 +810,31 @@ function renderExpensePlan() {
     const expected = monthPlans[category] || 0;
     const actual = actualByCategory[category] || 0;
     const difference = expected - actual;
-    return `<tr><th scope="row">${escapeHtml(category)}</th><td><input class="expense-plan-input" type="number" min="0" step="1" value="${expected}" data-expense-plan-category="${escapeHtml(category)}" aria-label="Предполагаемые расходы: ${escapeHtml(category)}" /></td><td>${money(actual)}</td><td class="expense-plan-difference ${difference < 0 ? "negative" : ""}">${difference < 0 ? "−" : ""}${money(Math.abs(difference))}</td></tr>`;
+    return `<tr><th scope="row">${escapeHtml(category)}</th><td><input class="expense-plan-input" type="number" min="0" step="1" value="${expected}" data-expense-plan-category="${escapeHtml(category)}" aria-label="Предполагаемые расходы: ${escapeHtml(category)}" /></td><td><button class="expense-plan-actual-button" type="button" data-expense-plan-actual="${escapeHtml(category)}" aria-label="Показать фактические расходы: ${escapeHtml(category)}">${money(actual)}</button></td><td class="expense-plan-difference ${difference < 0 ? "negative" : ""}">${difference < 0 ? "−" : ""}${money(Math.abs(difference))}</td></tr>`;
   }).join("") || '<tr><td colspan="4" class="expense-plan-empty">Добавьте категории расходов, чтобы составить план.</td></tr>';
   elements.incomeSplitUsedAmount.textContent = state.balanceVisible ? money(expectedTotal) : "•••••• ₽";
+}
+
+function openExpensePlanModal(category = "") {
+  const expenses = withoutGoalExpenses(getPostedTransactions(getSelectedMonthTransactions()))
+    .filter((item) => item.type === "expense" && (!category || item.category === category))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  elements.expensePlanModalTitle.textContent = category ? `Расходы: ${category}` : "Фактические расходы";
+  elements.expensePlanModalPeriod.textContent = formatMonth(state.month);
+  elements.expensePlanModalList.innerHTML = expenses.length
+    ? expenses.map((item) => {
+      const date = new Date(`${item.date}T12:00:00`);
+      const day = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" }).format(date);
+      return `<li><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(day)} · ${escapeHtml(item.category)}</small></span><b>${money(item.amount)}</b></li>`;
+    }).join("")
+    : '<li class="expense-plan-modal-empty">Расходов за этот период нет.</li>';
+  elements.expensePlanModalBackdrop.classList.add("visible");
+  elements.expensePlanModalBackdrop.setAttribute("aria-hidden", "false");
+}
+
+function closeExpensePlanModal() {
+  elements.expensePlanModalBackdrop.classList.remove("visible");
+  elements.expensePlanModalBackdrop.setAttribute("aria-hidden", "true");
 }
 
 function saveExpensePlan(event) {
@@ -1743,6 +1783,15 @@ elements.transactionList.addEventListener("click", (event) => {
   if (deleteButton) deleteTransaction(Number(deleteButton.dataset.transactionId));
 });
 elements.expensePlanRows.addEventListener("change", saveExpensePlan);
+elements.expensePlanActual.addEventListener("click", () => openExpensePlanModal());
+elements.expensePlanRows.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-expense-plan-actual]");
+  if (button) openExpensePlanModal(button.dataset.expensePlanActual);
+});
+document.querySelector("#closeExpensePlanModal").addEventListener("click", closeExpensePlanModal);
+elements.expensePlanModalBackdrop.addEventListener("click", (event) => {
+  if (event.target === elements.expensePlanModalBackdrop) closeExpensePlanModal();
+});
 
 document.querySelector("#openCategoryModal").addEventListener("click", openCategoryModal);
 document.querySelector("#closeCategoryModal").addEventListener("click", closeCategoryModal);

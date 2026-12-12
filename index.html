@@ -379,12 +379,15 @@
                 </select>
               </div>
             </div>
-            <div
-              class="bar-chart"
-              id="barChart"
-              role="group"
-              aria-label="Столбчатая диаграмма доходов и расходов"
-            ></div>
+            <div class="chart-plot">
+              <div class="chart-value-scale" id="chartValueScale" aria-label="Шкала сумм"></div>
+              <div
+                class="bar-chart"
+                id="barChart"
+                role="group"
+                aria-label="Столбчатая диаграмма доходов и расходов"
+              ></div>
+            </div>
             <div
               class="expense-scale"
               id="expenseScale"
@@ -470,7 +473,7 @@
               ></i>
             </div>
             <div>
-              <span>Фактические</span><strong id="expensePlanActual">0 ₽</strong
+              <span>Фактические</span><button class="expense-plan-actual-button" id="expensePlanActual" type="button" aria-label="Показать фактические расходы">0 ₽</button
               ><i class="expense-plan-bar actual"
                 ><b id="expensePlanActualBar"></b
               ></i>
@@ -730,6 +733,15 @@
           <span>Расходы <strong id="chartDayExpenseTotal">0 ₽</strong></span>
         </div>
         <div class="chart-day-entries" id="chartDayEntries"></div>
+      </section>
+    </div>
+    <div class="modal-backdrop" id="expensePlanModalBackdrop" aria-hidden="true">
+      <section class="modal expense-plan-modal" role="dialog" aria-modal="true" aria-labelledby="expensePlanModalTitle">
+        <button class="modal-close" id="closeExpensePlanModal" type="button" aria-label="Закрыть">×</button>
+        <p class="eyebrow">ПЛАНИРОВАНИЕ РАСХОДОВ</p>
+        <h2 id="expensePlanModalTitle">Фактические расходы</h2>
+        <p class="category-breakdown-period" id="expensePlanModalPeriod"></p>
+        <ul class="expense-plan-modal-list" id="expensePlanModalList"></ul>
       </section>
     </div>
     <div class="modal-backdrop" id="goalModalBackdrop" aria-hidden="true">
