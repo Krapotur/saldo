@@ -1,0 +1,26 @@
+[debug] [2026-12-12T10:43:59.705Z] ----------------------------------------------------------------------
+[debug] [2026-12-12T10:43:59.709Z] Command:       C:\Program Files\nodejs\node.exe E:\Programming\Projects\saldo\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting --project saldo-322f2
+[debug] [2026-12-12T10:43:59.710Z] CLI Version:   15.34.2
+[debug] [2026-12-12T10:43:59.710Z] Platform:      win32
+[debug] [2026-12-12T10:43:59.710Z] Node Version:  v24.15.0
+[debug] [2026-12-12T10:43:59.711Z] Detected Agent: unknown
+[debug] [2026-12-12T10:43:59.711Z] Time:          Sat Dec 12 2026 13:43:59 GMT+0300 (Москва, стандартное время)
+[debug] [2026-12-12T10:43:59.711Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-12T10:44:01.221Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-12T10:44:01.221Z] > authorizing via signed-in user (dayfive2220@gmail.com)
+[debug] [2026-12-12T10:44:01.221Z] [iam] checking project saldo-322f2 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-12T10:44:01.236Z] Checked if tokens are valid: true, expires at: 1797074845983
+[debug] [2026-12-12T10:44:01.237Z] Checked if tokens are valid: true, expires at: 1797074845983
+[debug] [2026-12-12T10:44:01.238Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/saldo-322f2:testIamPermissions [none]
+[debug] [2026-12-12T10:44:01.238Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/saldo-322f2:testIamPermissions  x-goog-user-project=saldo-322f2
+[debug] [2026-12-12T10:44:01.239Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/saldo-322f2:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-12T10:44:01.711Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/saldo-322f2:testIamPermissions 200
+[debug] [2026-12-12T10:44:01.711Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/saldo-322f2:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-12T10:44:01.712Z] Checked if tokens are valid: true, expires at: 1797074845983
+[debug] [2026-12-12T10:44:01.712Z] Checked if tokens are valid: true, expires at: 1797074845983
+[debug] [2026-12-12T10:44:01.712Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/saldo-322f2 [none]
+[debug] [2026-12-12T10:44:11.947Z] *** [apiv2] error from fetch(https://firebase.googleapis.com/v1beta1/projects/saldo-322f2, {"headers":{},"method":"GET","signal":{}}): ConnectTimeoutError: Connect Timeout Error (attempted addresses: 172.217.118.4:443, timeout: 10000ms)
+[debug] [2026-12-12T10:44:11.948Z] Failed to make request to https://firebase.googleapis.com/v1beta1/projects/saldo-322f2 (original: Connect Timeout Error (attempted addresses: 172.217.118.4:443, timeout: 10000ms))
+[error] 
+[error] Error: Assertion failed: resolving hosting target of a site with no site name or target name. This should have caused an error earlier

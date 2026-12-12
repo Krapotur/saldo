@@ -729,6 +729,7 @@ function renderBarChart() {
   const scaleValues = Array.from({ length: Math.floor(scaleMax / scaleStep) + 1 }, (_, index) => index * scaleStep);
   if (scaleValues.at(-1) !== scaleMax) scaleValues.push(scaleMax);
   elements.chartValueScale.innerHTML = scaleValues.map((value) => `<span>${money(value)}</span>`).join("");
+  elements.barChart.parentElement.classList.toggle("monthly", document.querySelector("#periodSelect").value === "month");
   elements.barChart.style.gridTemplateColumns = `repeat(${days.length}, 1fr)`;
   elements.barChart.innerHTML = data.map((item) => {
     const incomeHeight = item.income ? Math.max(5, Math.round((item.income / scaleMax) * 100)) : 0;

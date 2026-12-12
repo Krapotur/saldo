@@ -434,6 +434,11 @@ body:not(.app-ready) .app-shell { visibility: hidden; }.lock-screen { display: g
   .nav-item[href="#overview"].active { border-color: transparent; background: var(--blue); color: white; }
   .nav-item[href="#overview"] svg { width: 25px; height: 25px; }
   .bar, .expense-stack { width: min(12px, 44%); }
+  .chart-panel { min-width: 0; }
+  .chart-plot { min-width: 0; }
+  .chart-plot.monthly { min-width: 0; overflow-x: auto; grid-template-columns: auto minmax(0, 1fr); overscroll-behavior-x: contain; }
+  .chart-plot.monthly .chart-value-scale { position: sticky; z-index: 2; left: 0; background: var(--surface); }
+  .chart-plot.monthly .bar-chart { width: 760px; }
   .nav-list #mobileSettingsButton { display: none; }
   .add-button { display: none; }
   .mobile-profile-button { display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--navy); }
