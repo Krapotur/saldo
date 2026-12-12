@@ -168,7 +168,6 @@ const elements = {
   chartDayEntries: document.querySelector("#chartDayEntries"),
   transactionList: document.querySelector("#transactionList"),
   categoryPanel: document.querySelector("#categoryPanel"),
-  categoryIndex: document.querySelector("#categoryIndex"),
   categoryTitle: document.querySelector("#categoryTitle"),
   categoryHint: document.querySelector("#categoryHint"),
   categoryIncomeTotal: document.querySelector("#categoryIncomeTotal"),
@@ -935,7 +934,6 @@ function renderCategoryPanel() {
   elements.categoryPanel.classList.toggle("showing-income", showingIncome);
   elements.categoryPanel.setAttribute("aria-pressed", String(showingIncome));
   elements.categoryPanel.setAttribute("aria-label", showingIncome ? "Показать расходы" : "Показать поступления");
-  elements.categoryIndex.textContent = showingIncome ? "02 / ПОСТУПЛЕНИЯ" : "02 / СРЕЗ";
   elements.categoryTitle.textContent = showingIncome ? "Последние поступления" : "Куда уходят деньги";
   elements.categoryHint.textContent = showingIncome ? "Показать расходы ↗" : "Показать доходы ↗";
 
