@@ -276,20 +276,13 @@
             </svg>
             <div class="metric-top">
               <span style="font-size: 18px">Кредиты</span
-              ><span class="metric-code">DEBT / 04</span>
+              ><button class="debt-manage-button" id="openDebtsModal" type="button">Управлять ↗</button>
             </div>
             <div class="debt-card-face" id="debtsWidgetFace">
               <span class="metric-label" id="debtsLabel">Общий долг</span>
               <strong id="debtsTotal">0 ₽</strong>
               <p id="debtsDetails"><b id="debtsCount">0 обязательств</b></p>
             </div>
-            <button
-              class="text-button debt-manage-button"
-              id="openDebtsModal"
-              type="button"
-            >
-              Управлять
-            </button>
             <span class="debt-click-hint"
               >Нажмите, чтобы листать обязательства</span
             >
@@ -394,7 +387,8 @@
             <div class="chart-note">
               <span>Пиковый день</span><strong id="chartPeakDay">—</strong
               ><span class="chart-note-line"></span
-              ><span>Цвета показывают категории расходов</span>
+              ><span>Цвета показывают категории расходов</span
+              ><span class="card-action-hint">Нажмите на столбец для списка операций ↗</span>
             </div>
           </article>
 
@@ -469,7 +463,7 @@
               ></i>
             </div>
             <div>
-              <span>Фактические</span><button class="expense-plan-actual-button" id="expensePlanActual" type="button" aria-label="Показать фактические расходы">0 ₽</button
+              <span>Фактические</span><strong id="expensePlanActual">0 ₽</strong
               ><i class="expense-plan-bar actual"
                 ><b id="expensePlanActualBar"></b
               ></i>

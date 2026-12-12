@@ -1781,7 +1781,6 @@ elements.transactionList.addEventListener("click", (event) => {
   if (deleteButton) deleteTransaction(Number(deleteButton.dataset.transactionId));
 });
 elements.expensePlanRows.addEventListener("change", saveExpensePlan);
-elements.expensePlanActual.addEventListener("click", () => openExpensePlanModal());
 elements.expensePlanRows.addEventListener("click", (event) => {
   const button = event.target.closest("[data-expense-plan-actual]");
   if (button) openExpensePlanModal(button.dataset.expensePlanActual);
